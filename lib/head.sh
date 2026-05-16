@@ -167,6 +167,34 @@ _is_root() {
     [ "$(id -u)" -eq 0 ]
 }
 
+_has_sudo() {
+    command -v sudo >/dev/null 2>&1
+}
+
+_has_passwordless_sudo() {
+    sudo -n true 2>/dev/null
+}
+
+_require_root() {
+    if _is_root; then
+        return 0
+    fi
+
+    if _has_sudo; then
+        if _has_passwordless_sudo; then
+            exec sudo -n -- "$0" "$@"
+        fi
+
+        _print "phpvci '$1' command requires root privileges." error 0 1
+        _print "Try: sudo $(_cmd "$@")" plain 0 1
+    else
+        _print "phpvci '$1' command requires root privileges." error 0 1
+        _print "Please run this command as root." plain 0 1
+    fi
+
+    exit 1
+}
+
 _is_path_rw() {
     local p="$1"
     [ -d "$p" ] && [ -r "$p" ] && [ -w "$p" ]

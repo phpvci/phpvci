@@ -25,7 +25,7 @@ if ! (return 0 2>/dev/null); then
     set -euo pipefail
 fi
 
-readonly VERSION="1.3.4"
+readonly VERSION="1.3.5"
 readonly PRODUCTION=1
 readonly PKG_DIR_MODE=555
 readonly PKG_FILE_MODE=444
@@ -263,12 +263,7 @@ readonly CURRENT_DIR="$PACKAGES_DIR/current"
 _require_cmds
 
 # Only root user can run install and update commands
-if ! _is_root; then
-    _print "phpvci '$COMMAND' command requires root privileges." error 0 1
-    _print "Try: sudo $(_cmd "$@")" plain 0 1
-
-    exit 1
-fi
+_require_root "$@" "$COMMAND"
 
 if [ -n "$PREFER_PACKAGES_DIR" ] && [ -z "$COMMAND_ACTION" ]; then
     UPDATE_PKG_PATH=1
